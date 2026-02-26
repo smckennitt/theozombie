@@ -9,9 +9,12 @@
             --red: #e74c3c;
             --green: #2ecc71;
             --blue: #3498db;
-            --bg: #1e272e;
+            --bg: #111418;
             --text: #f5f6fa;
             --muted: #7f8fa6;
+            --forest-dark: #0a0e12;
+            --forest-mid: #152026;
+            --forest-light: #1e2c33;
         }
 
         body {
@@ -50,10 +53,10 @@
 
         .intro-content { 
             position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; 
-            background: rgba(47, 54, 64, 0.95); padding: 40px; border-radius: 20px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; border: 4px solid #ff4757;
+            background: rgba(20, 25, 30, 0.95); padding: 40px; border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8); text-align: center; border: 4px solid #ff4757;
         }
-        .intro-title { font-size: 2.5rem; color: #ff4757; margin-top: 0; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px;}
+        .intro-title { font-size: 2.5rem; color: #ff4757; margin-top: 0; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; text-shadow: 2px 2px 0 #000;}
         
         .weapon-grid {
             display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;
@@ -94,7 +97,7 @@
             100% { transform: scale(1.8) rotate(360deg); filter: hue-rotate(360deg); }
         }
 
-        .header { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; max-width: 500px; margin-bottom: 10px; font-size: 1.2rem; font-weight: bold; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; max-width: 600px; margin-bottom: 10px; font-size: 1.2rem; font-weight: bold; }
         .scores-container { display: flex; flex-direction: column; align-items: flex-end; }
 
         /* Top Controls */
@@ -119,7 +122,7 @@
         .slider.round { border-radius: 20px; }
         .slider.round:before { border-radius: 50%; }
 
-        .timer-container { width: 100%; max-width: 500px; height: 10px; background-color: #2f3640; border-radius: 5px; margin-bottom: 20px; overflow: hidden; border: 1px solid #7f8fa6; }
+        .timer-container { width: 100%; max-width: 600px; height: 10px; background-color: #2f3640; border-radius: 5px; margin-bottom: 20px; overflow: hidden; border: 1px solid #7f8fa6; }
         .timer-bar { height: 100%; width: 100%; background-color: var(--red); transition: width 0.05s linear; }
 
         h1 { margin: 0; font-size: 2rem; text-align: center; margin-bottom: 5px; text-transform: uppercase; color: #ff4757; text-shadow: 2px 2px 0 #000; }
@@ -145,56 +148,70 @@
 
         /* Interactive Target Area - The Forest */
         #playArea {
-            position: relative; width: 100%; max-width: 500px; height: 400px;
-            background-color: #111; 
-            background-image: linear-gradient(180deg, #1b262c 0%, #2f3640 60%, #1e272e 100%);
-            border-radius: 15px; box-shadow: inset 0 10px 30px rgba(0,0,0,0.8);
+            position: relative; width: 100%; max-width: 600px; height: 450px;
+            background-color: var(--forest-dark); 
+            background-image: linear-gradient(180deg, #0d131a 0%, #17222b 50%, #0a0e12 100%);
+            border-radius: 15px; box-shadow: inset 0 10px 30px rgba(0,0,0,0.9);
             overflow: hidden; border: 6px solid #111; margin-bottom: 20px;
             /* CUSTOM SCOPE CURSOR */
-            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" stroke="%23ff4757" stroke-width="2" fill="none"/><line x1="16" y1="0" x2="16" y2="32" stroke="%23ff4757" stroke-width="2"/><line x1="0" y1="16" x2="32" y2="16" stroke="%23ff4757" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="%23ff4757"/></svg>') 16 16, crosshair;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" stroke="%23ff4757" stroke-width="2" fill="none"/><line x1="20" y1="0" x2="20" y2="40" stroke="%23ff4757" stroke-width="2"/><line x1="0" y1="20" x2="40" y2="20" stroke="%23ff4757" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="%23ff4757"/></svg>') 20 20, crosshair;
         }
 
         /* Ambient Forest Elements */
+        #forestBackground {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+        }
+        .moon {
+            position: absolute; top: 20px; right: 40px; width: 80px; height: 80px;
+            background: #f1f2f6; border-radius: 50%; box-shadow: 0 0 40px #f1f2f6; opacity: 0.8;
+        }
+        .fog {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 150px;
+            background: linear-gradient(0deg, rgba(47,54,64,0.9) 0%, rgba(47,54,64,0) 100%); z-index: 2;
+        }
         .tree {
-            position: absolute; width: 40px; height: 100px; background: #0a0a0a;
-            bottom: 0; border-radius: 20px 20px 0 0; opacity: 0.6; pointer-events: none;
+            position: absolute; bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg"><rect x="42" y="120" width="16" height="80" fill="%231e130c"/><polygon points="50,0 0,80 30,80 10,140 50,120 90,140 70,80 100,80" fill="%230f1c13"/></svg>');
+            background-repeat: no-repeat; background-size: contain; background-position: bottom center;
+            opacity: 0.85; filter: drop-shadow(0 0 10px rgba(0,0,0,0.8));
         }
-        .tree::before {
-            content: ''; position: absolute; top: -40px; left: -30px;
-            width: 100px; height: 100px; background: #0f1411; border-radius: 50%;
-        }
+
+        /* Container for Zombies */
+        #targetContainer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
         /* Paused Overlay */
         #pauseOverlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.8); color: white; font-size: 3rem; font-weight: bold;
-            display: none; align-items: center; justify-content: center; z-index: 200;
+            display: none; align-items: center; justify-content: center; z-index: 200; pointer-events: auto;
         }
 
         /* Zombies */
         .target {
-            position: absolute; width: 60px; height: 60px; display: flex;
-            align-items: center; justify-content: center; font-size: 55px; 
-            user-select: none; transition: transform 0.1s linear;
+            position: absolute; width: 75px; height: 90px; display: flex;
+            align-items: center; justify-content: center; pointer-events: auto;
+            cursor: inherit; user-select: none; transition: transform 0.1s linear;
         }
+        
+        .target svg { width: 100%; height: 100%; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.8)); pointer-events: none; }
 
         .target-number {
-            position: absolute; bottom: -10px; right: -10px; background-color: #ff4757; color: white;
-            font-family: 'Courier New', monospace; font-weight: bold; font-size: 1.2rem;
-            border: 3px solid black; border-radius: 5px; width: 35px; height: 25px;
-            display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            position: absolute; bottom: -5px; right: -15px; background-color: #ff4757; color: white;
+            font-family: 'Courier New', monospace; font-weight: bold; font-size: 1.4rem;
+            border: 3px solid #111; border-radius: 8px; width: 45px; height: 30px;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.8);
             pointer-events: none; z-index: 2;
         }
 
         /* Jumpscare Animation */
         #jumpscare {
             position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.1);
-            font-size: 400px; z-index: 10000; display: none; opacity: 0; pointer-events: none;
+            width: 80vmin; height: 80vmin; z-index: 10000; display: none; opacity: 0; pointer-events: none;
         }
         @keyframes attack {
-            0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; }
-            80% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+            0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; filter: brightness(1); }
+            80% { transform: translate(-50%, -50%) scale(2); opacity: 1; filter: brightness(1.5); }
+            100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
         }
         .anim-attack { animation: attack 0.6s ease-in forwards; display: block !important; }
 
@@ -205,12 +222,12 @@
             100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
         }
         .anim-explode { animation: explosion 0.3s ease-out forwards; font-size: 50px; }
-        .anim-big-explode { animation: explosion 0.5s ease-out forwards; font-size: 120px; }
+        .anim-big-explode { animation: explosion 0.5s ease-out forwards; font-size: 150px; }
 
         @keyframes pulse-correct {
-            0% { filter: drop-shadow(0 0 5px var(--green)); }
-            50% { filter: drop-shadow(0 0 30px var(--green)); }
-            100% { filter: drop-shadow(0 0 5px var(--green)); }
+            0% { filter: drop-shadow(0 0 10px var(--green)); }
+            50% { filter: drop-shadow(0 0 40px var(--green)); }
+            100% { filter: drop-shadow(0 0 10px var(--green)); }
         }
         .target-correct { z-index: 50; animation: pulse-correct 1s infinite; }
         .target-wrong { opacity: 0.1; filter: grayscale(100%); transition: 0.5s;}
@@ -278,13 +295,22 @@
     </div>
 
     <div id="playArea" onclick="handlePlayAreaClick(event)">
-        <div class="tree" style="left: 10%;"></div>
-        <div class="tree" style="left: 40%;"></div>
-        <div class="tree" style="left: 80%;"></div>
-        <div id="pauseOverlay">PAUSED</div>
+        <div id="forestBackground">
+            <div class="moon"></div>
+            <div class="tree" style="left: 5%; width: 120px; height: 350px; z-index: 1;"></div>
+            <div class="tree" style="left: 30%; width: 90px; height: 280px; z-index: 1; filter: brightness(0.6);"></div>
+            <div class="tree" style="left: 55%; width: 140px; height: 400px; z-index: 1;"></div>
+            <div class="tree" style="left: 80%; width: 100px; height: 320px; z-index: 1; filter: brightness(0.7);"></div>
+            <div class="tree" style="left: 15%; width: 60px; height: 200px; z-index: 1; filter: brightness(0.4);"></div>
+            <div class="tree" style="left: 70%; width: 70px; height: 240px; z-index: 1; filter: brightness(0.5);"></div>
+            <div class="fog"></div>
         </div>
+        
+        <div id="targetContainer"></div>
+        <div id="pauseOverlay">PAUSED</div>
+    </div>
 
-    <div id="jumpscare">🧟‍♂️</div>
+    <div id="jumpscare"></div>
 
     <div class="message-container" id="gameOverContainer">
         <h2 style="color: #ff4757; margin-top: 0; font-size: 2rem;" id="gameOverTitle">You Got Bitten!</h2>
@@ -311,8 +337,26 @@
             memeBg.appendChild(span);
         }
 
-        // --- Zombie Sprites ---
-        const zombieEmojis = ['🧟‍♂️', '🧟‍♀️', '🧛‍♂️', '🧟'];
+        // --- Awesome Zombie SVG ---
+        const zombieSVG = `
+        <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="55" width="25" height="12" rx="4" fill="#1b5e20" transform="rotate(-30 20 60)"/>
+            <path d="M 35 50 L 65 50 L 70 95 L 30 95 Z" fill="#2c3e50"/>
+            <rect x="35" y="90" width="12" height="30" fill="#34495e"/>
+            <rect x="53" y="90" width="12" height="30" fill="#34495e"/>
+            <rect x="30" y="10" width="40" height="45" rx="10" fill="#4caf50"/>
+            <path d="M 35 15 Q 50 5 65 15 Q 50 25 35 15" fill="#e84393"/>
+            <circle cx="42" cy="30" r="5" fill="#ff4757"/>
+            <circle cx="58" cy="30" r="5" fill="#ff4757"/>
+            <circle cx="42" cy="30" r="2" fill="#fff"/>
+            <circle cx="58" cy="30" r="2" fill="#fff"/>
+            <path d="M 40 45 L 60 45 L 55 52 L 45 52 Z" fill="#111"/>
+            <rect x="60" y="55" width="35" height="12" rx="4" fill="#2e7d32" transform="rotate(20 60 60)"/>
+            <circle cx="45" cy="48" r="3" fill="#c0392b"/>
+            <circle cx="65" cy="60" r="4" fill="#c0392b"/>
+        </svg>`;
+
+        document.getElementById('jumpscare').innerHTML = zombieSVG;
 
         // --- Game State Variables ---
         let level = 1;
@@ -330,6 +374,7 @@
         let activeWeapon = 'sniper';
         let targetsData = [];
         const playArea = document.getElementById('playArea');
+        const targetContainer = document.getElementById('targetContainer');
         const pauseOverlay = document.getElementById('pauseOverlay');
         const pauseBtn = document.getElementById('pauseBtn');
         const jumpscareEl = document.getElementById('jumpscare');
@@ -398,7 +443,7 @@
                 playNoise(0.4, 0.9, 1000);
                 playTone(80, 'square', 0.3, 0.5); 
             } else if (weapon === 'sniper') {
-                playNoise(0.2, 0.7, 3000);
+                playNoise(0.2, 0.8, 3000);
                 playTone(200, 'sawtooth', 0.2, 0.3);
             } else if (weapon === 'grenade') {
                 if(!audioCtx) return;
@@ -511,8 +556,8 @@
                 }
             } else if (activeWeapon === 'shotgun') {
                 createExplosion(x, y, '💥', 'anim-big-explode');
-                createExplosion(x-30, y+20, '💥', 'anim-explode');
-                createExplosion(x+30, y-20, '💥', 'anim-explode');
+                createExplosion(x-40, y+20, '💥', 'anim-explode');
+                createExplosion(x+40, y-20, '💥', 'anim-explode');
                 document.body.classList.add('shake');
                 setTimeout(() => document.body.classList.remove('shake'), 150);
             } else if (activeWeapon === 'grenade') {
@@ -543,7 +588,7 @@
 
             } else {
                 // Sniper
-                createExplosion(x, y, '💢', 'anim-explode');
+                createExplosion(x, y, '💥', 'anim-explode');
             }
         }
 
@@ -630,31 +675,25 @@
             }
             values.sort(() => Math.random() - 0.5);
 
-            // Clean play area but preserve trees and overlay
-            const existingOverlay = document.getElementById('pauseOverlay');
-            const trees = playArea.querySelectorAll('.tree');
-            playArea.innerHTML = ''; 
-            trees.forEach(t => playArea.appendChild(t));
-            if(existingOverlay) playArea.appendChild(existingOverlay);
-
+            targetContainer.innerHTML = ''; 
             targetsData = [];
             
-            let baseSpeed = 1 + (level * 0.08); 
+            // Increased Base speed to make them faster
+            let baseSpeed = 1.5 + (level * 0.12); 
 
             for (let i = 0; i < 4; i++) {
                 // Determine if zombie is in a tree (top half) or on ground (bottom half)
                 let isTreeZombie = Math.random() > 0.6;
                 let startY = isTreeZombie ? Math.random() * 150 : (Math.random() * 150) + 180;
                 
-                // Ground zombies move left/right. Tree zombies just bob.
-                let vx = isTreeZombie ? (Math.random() * 0.5 - 0.25) : (Math.random() * 1.5 + 0.5) * (Math.random() > 0.5 ? 1 : -1) * baseSpeed;
-                let vy = isTreeZombie ? (Math.random() * 0.5 - 0.25) : (Math.random() * 0.5 - 0.25);
+                // Ground zombies move rapidly left/right. Tree zombies just bob or drift.
+                let vx = isTreeZombie ? (Math.random() * 1.0 - 0.5) : (Math.random() * 1.5 + 0.5) * (Math.random() > 0.5 ? 1 : -1) * baseSpeed;
+                let vy = isTreeZombie ? (Math.random() * 1.0 - 0.5) : (Math.random() * 1.0 - 0.5);
 
                 let t = {
                     id: i,
                     val: values[i],
-                    emoji: zombieEmojis[Math.floor(Math.random() * zombieEmojis.length)],
-                    x: Math.random() * (playArea.clientWidth - 70),
+                    x: Math.random() * (playArea.clientWidth - 80),
                     y: startY,
                     vx: vx,
                     vy: vy,
@@ -663,10 +702,11 @@
 
                 t.el.className = 'target';
                 t.el.dataset.id = i;
-                t.el.innerHTML = `${t.emoji}<div class="target-number">${t.val}</div>`;
-                t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(0.5)`; // initial scale
+                t.el.innerHTML = `${zombieSVG}<div class="target-number">${t.val}</div>`;
+                // Start a bit bigger (0.8 scale)
+                t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(0.8)`; 
                 
-                playArea.appendChild(t.el);
+                targetContainer.appendChild(t.el);
                 targetsData.push(t);
             }
 
@@ -683,19 +723,20 @@
 
                 // Calculate the "Zombie Approaches" scale based on time left
                 let progress = 1 - (timeLeft / currentTimerMax);
-                let currentScale = 0.5 + (progress * 1.5); // Grows from 0.5x to 2.0x
+                // Grows massively from 0.8x to 2.5x as time runs out
+                let currentScale = 0.8 + (progress * 1.7); 
 
                 targetsData.forEach(t => {
                     t.x += t.vx;
                     t.y += t.vy;
 
-                    // Bounce off walls (approx 60px size)
+                    // Bounce off walls
                     if (t.x <= 0) { t.x = 0; t.vx *= -1; }
-                    if (t.x >= w - 60) { t.x = w - 60; t.vx *= -1; }
+                    if (t.x >= w - 75) { t.x = w - 75; t.vx *= -1; }
                     if (t.y <= 0) { t.y = 0; t.vy *= -1; }
-                    if (t.y >= h - 60) { t.y = h - 60; t.vy *= -1; }
+                    if (t.y >= h - 90) { t.y = h - 90; t.vy *= -1; }
 
-                    // Apply position AND scale
+                    // Apply position AND growing scale
                     t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${currentScale})`;
                 });
             }
@@ -787,9 +828,8 @@
             // Highlight Correct Answer & Dim Incorrect ones
             const correctVal = parseInt(variablesContainer.dataset.answer);
             targetsData.forEach(t => {
-                // remove dynamic scale, replace with rigid scale for highlighting
                 if (t.val === correctVal) {
-                    t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(1.2)`;
+                    t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(1.5)`;
                     t.el.classList.add('target-correct');
                 } else {
                     t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(0.8)`;
