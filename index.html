@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theo's Zombie Math Sniper</title>
+    <style>
+        :root {
+            --red: #e74c3c;
+            --green: #2ecc71;
+            --blue: #3498db;
+            --bg: #1e272e;
+            --text: #f5f6fa;
+            --muted: #7f8fa6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            user-select: none;
+            overflow-x: hidden;
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+
+        /* Intro Screen & Meme Background */
+        .intro-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 9999;
+            transition: opacity 0.3s ease;
+        }
+        
+        .meme-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: 1; pointer-events: none; opacity: 0.08;
+            display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center;
+        }
+        
+        .meme-text {
+            font-size: 3rem; font-family: 'Courier New', monospace; font-weight: bold;
+            color: #ff4757; padding: 15px; transform: rotate(-20deg);
+        }
+
+        .intro-content { 
+            position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; 
+            background: rgba(47, 54, 64, 0.95); padding: 40px; border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; border: 4px solid #ff4757;
+        }
+        .intro-title { font-size: 2.5rem; color: #ff4757; margin-top: 0; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px;}
+        
+        .weapon-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;
+        }
+        
+        .weapon-btn {
+            background-color: #2f3640; border: 3px solid #7f8fa6; border-radius: 10px;
+            padding: 15px; font-size: 1.2rem; cursor: pointer; font-weight: bold;
+            color: white; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+        .weapon-btn span { font-size: 2.5rem; }
+        .weapon-btn:hover { background-color: #ff4757; border-color: #ff4757; transform: scale(1.05); }
+
+        /* Screen shake animation */
+        @keyframes panic-shake {
+            0% { transform: translate(0, 0); }
+            20% { transform: translate(-4px, 4px); }
+            40% { transform: translate(4px, -4px); }
+            60% { transform: translate(-4px, -4px); }
+            80% { transform: translate(4px, 4px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        .shake { animation: panic-shake 0.1s infinite; }
+        .flash-success { background-color: rgba(46, 204, 113, 0.25) !important; }
+        .flash-error { background-color: rgba(231, 76, 60, 0.35) !important; }
+
+        /* Crazy Victory 6-7 Wallpaper & Animations */
+        @keyframes rainbow-bg {
+            0% { background-color: #ff0000; } 20% { background-color: #ffff00; }
+            40% { background-color: #00ff00; } 60% { background-color: #00ffff; }
+            80% { background-color: #0000ff; } 100% { background-color: #ff00ff; }
+        }
+        .victory-mode { animation: rainbow-bg 1s infinite linear !important; }
+        
+        @keyframes crazy-meme-anim {
+            0% { transform: scale(0.5) rotate(0deg); filter: hue-rotate(0deg); }
+            100% { transform: scale(1.8) rotate(360deg); filter: hue-rotate(360deg); }
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; max-width: 500px; margin-bottom: 10px; font-size: 1.2rem; font-weight: bold; }
+        .scores-container { display: flex; flex-direction: column; align-items: flex-end; }
+
+        /* Top Controls */
+        .controls-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+
+        .pause-btn {
+            background-color: var(--blue); color: white; border: none; padding: 5px 12px;
+            font-size: 0.9rem; border-radius: 5px; cursor: pointer; font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: 0.2s;
+        }
+        .pause-btn:hover { background-color: #2980b9; transform: scale(1.05); }
+        .pause-btn.paused { background-color: var(--red); }
+
+        .toggle-container { display: flex; align-items: center; }
+        .toggle-label { font-size: 0.75rem; color: var(--muted); margin-right: 6px; font-weight: normal; }
+        .switch { position: relative; display: inline-block; width: 34px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #555; transition: .4s; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; }
+        input:checked + .slider { background-color: var(--blue); }
+        input:checked + .slider:before { transform: translateX(14px); }
+        .slider.round { border-radius: 20px; }
+        .slider.round:before { border-radius: 50%; }
+
+        .timer-container { width: 100%; max-width: 500px; height: 10px; background-color: #2f3640; border-radius: 5px; margin-bottom: 20px; overflow: hidden; border: 1px solid #7f8fa6; }
+        .timer-bar { height: 100%; width: 100%; background-color: var(--red); transition: width 0.05s linear; }
+
+        h1 { margin: 0; font-size: 2rem; text-align: center; margin-bottom: 5px; text-transform: uppercase; color: #ff4757; text-shadow: 2px 2px 0 #000; }
+
+        .variables-container {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 3.5rem; font-weight: bold; color: #ff4757;
+            margin-bottom: 20px; background: #2f3640; padding: 10px 30px;
+            border-radius: 12px; text-align: center; min-width: 250px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5); border: 4px solid #ff4757;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .mode-badge {
+            display: inline-block; font-size: 0.8rem; padding: 2px 8px;
+            border-radius: 12px; color: white; margin-left: 10px; vertical-align: middle;
+            text-shadow: none;
+        }
+        .mode-warmup { background-color: var(--green); }
+        .mode-p1 { background-color: var(--blue); }
+        .mode-p2 { background-color: #e67e22; }
+        .mode-p3 { background-color: var(--red); box-shadow: 0 0 8px var(--red); }
+
+        /* Interactive Target Area - The Forest */
+        #playArea {
+            position: relative; width: 100%; max-width: 500px; height: 400px;
+            background-color: #111; 
+            background-image: linear-gradient(180deg, #1b262c 0%, #2f3640 60%, #1e272e 100%);
+            border-radius: 15px; box-shadow: inset 0 10px 30px rgba(0,0,0,0.8);
+            overflow: hidden; border: 6px solid #111; margin-bottom: 20px;
+            /* CUSTOM SCOPE CURSOR */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" stroke="%23ff4757" stroke-width="2" fill="none"/><line x1="16" y1="0" x2="16" y2="32" stroke="%23ff4757" stroke-width="2"/><line x1="0" y1="16" x2="32" y2="16" stroke="%23ff4757" stroke-width="2"/><circle cx="16" cy="16" r="2" fill="%23ff4757"/></svg>') 16 16, crosshair;
+        }
+
+        /* Ambient Forest Elements */
+        .tree {
+            position: absolute; width: 40px; height: 100px; background: #0a0a0a;
+            bottom: 0; border-radius: 20px 20px 0 0; opacity: 0.6; pointer-events: none;
+        }
+        .tree::before {
+            content: ''; position: absolute; top: -40px; left: -30px;
+            width: 100px; height: 100px; background: #0f1411; border-radius: 50%;
+        }
+
+        /* Paused Overlay */
+        #pauseOverlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); color: white; font-size: 3rem; font-weight: bold;
+            display: none; align-items: center; justify-content: center; z-index: 200;
+        }
+
+        /* Zombies */
+        .target {
+            position: absolute; width: 60px; height: 60px; display: flex;
+            align-items: center; justify-content: center; font-size: 55px; 
+            user-select: none; transition: transform 0.1s linear;
+        }
+
+        .target-number {
+            position: absolute; bottom: -10px; right: -10px; background-color: #ff4757; color: white;
+            font-family: 'Courier New', monospace; font-weight: bold; font-size: 1.2rem;
+            border: 3px solid black; border-radius: 5px; width: 35px; height: 25px;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            pointer-events: none; z-index: 2;
+        }
+
+        /* Jumpscare Animation */
+        #jumpscare {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.1);
+            font-size: 400px; z-index: 10000; display: none; opacity: 0; pointer-events: none;
+        }
+        @keyframes attack {
+            0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; }
+            80% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+        .anim-attack { animation: attack 0.6s ease-in forwards; display: block !important; }
+
+        /* Weapon Visual Effects */
+        .effect { position: absolute; pointer-events: none; transform: translate(-50%, -50%); z-index: 100; }
+        @keyframes explosion {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; filter: brightness(2); }
+            100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+        }
+        .anim-explode { animation: explosion 0.3s ease-out forwards; font-size: 50px; }
+        .anim-big-explode { animation: explosion 0.5s ease-out forwards; font-size: 120px; }
+
+        @keyframes pulse-correct {
+            0% { filter: drop-shadow(0 0 5px var(--green)); }
+            50% { filter: drop-shadow(0 0 30px var(--green)); }
+            100% { filter: drop-shadow(0 0 5px var(--green)); }
+        }
+        .target-correct { z-index: 50; animation: pulse-correct 1s infinite; }
+        .target-wrong { opacity: 0.1; filter: grayscale(100%); transition: 0.5s;}
+
+        .message-container {
+            display: none; flex-direction: column; align-items: center;
+            background: #2f3640; padding: 30px; border-radius: 10px; border: 4px solid #7f8fa6;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8); max-width: 400px; text-align: center; margin-top: -10px; z-index: 20;
+            position: relative;
+        }
+
+        .reset-btn {
+            background-color: #ff4757; color: white; border: none; padding: 12px 30px;
+            font-size: 1.1rem; border-radius: 5px; cursor: pointer; margin-top: 15px; transition: background-color 0.2s; width: 100%; font-weight: bold;
+        }
+        .reset-btn:hover { background-color: #ff6b81; }
+        .btn-checkpoint { background-color: var(--blue); }
+        .btn-checkpoint:hover { background-color: #2980b9; }
+
+        /* Confetti */
+        .confetti-piece { position: fixed; top: -20px; z-index: 1000; pointer-events: none; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <div id="introScreen" class="intro-screen">
+        <div class="meme-bg" id="memeBg"></div>
+        <div class="intro-content">
+            <h2 class="intro-title">Theo's Zombie Sniper</h2>
+            <p style="font-size: 1.2rem; margin: 0; color: #dcdde1;">Choose your weapon to survive!</p>
+            <div class="weapon-grid">
+                <button class="weapon-btn" onclick="selectWeapon('sniper')"><span>🔭</span> Sniper Rifle</button>
+                <button class="weapon-btn" onclick="selectWeapon('shotgun')"><span>💥</span> Shotgun</button>
+                <button class="weapon-btn" onclick="selectWeapon('machineGun')"><span>🔫</span> Machine Gun</button>
+                <button class="weapon-btn" onclick="selectWeapon('grenade')"><span>🧨</span> Grenades</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div id="levelDisplay">Wave 1 / 20 <span class="mode-badge mode-warmup" id="modeBadge">WARMUP</span></div>
+        <div class="scores-container">
+            <div id="scoreDisplay">0pt</div>
+            <div class="controls-row">
+                <button id="pauseBtn" class="pause-btn" onclick="togglePause()">⏸️ Pause</button>
+                <div class="toggle-container">
+                    <span class="toggle-label">Shake</span>
+                    <label class="switch">
+                        <input type="checkbox" id="shakeToggle" onchange="toggleShake()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="timer-container" id="timerContainer">
+        <div class="timer-bar" id="timerBar"></div>
+    </div>
+
+    <div class="variables-container" id="variablesContainer">
+        1 + 3 = ?
+    </div>
+
+    <div id="playArea" onclick="handlePlayAreaClick(event)">
+        <div class="tree" style="left: 10%;"></div>
+        <div class="tree" style="left: 40%;"></div>
+        <div class="tree" style="left: 80%;"></div>
+        <div id="pauseOverlay">PAUSED</div>
+        </div>
+
+    <div id="jumpscare">🧟‍♂️</div>
+
+    <div class="message-container" id="gameOverContainer">
+        <h2 style="color: #ff4757; margin-top: 0; font-size: 2rem;" id="gameOverTitle">You Got Bitten!</h2>
+        <p id="resultText"></p>
+        <button class="reset-btn" onclick="initGame(1)">Restart from Wave 1</button>
+        <button class="reset-btn btn-checkpoint" id="checkpointBtn" style="display: none;" onclick="initGame(11)"></button>
+    </div>
+
+    <div class="message-container" id="victoryContainer" style="z-index: 10001;">
+        <h2 style="color: white; margin-top: 0; font-size: 2.5rem;">🏆 6-7! SURVIVOR! 🏆</h2>
+        <div style="font-size: 60px; margin: 10px 0;">🧟‍♂️💥🚁</div>
+        <p style="font-size: 1.5rem; color: #dcdde1;"><strong>Awesome job, Theo!</strong> You sniped all the zombies and escaped! <strong>6-7!</strong></p>
+        <button class="reset-btn" style="font-size: 1.5rem; padding: 20px; background-color: var(--green);" onclick="initGame(1)">Play Again!</button>
+    </div>
+
+    <script>
+        // --- Generate the 6-7 background meme text ---
+        const memeBg = document.getElementById('memeBg');
+        for(let i=0; i<45; i++) {
+            let span = document.createElement('span');
+            span.className = 'meme-text';
+            span.textContent = '6-7';
+            span.style.transform = `rotate(${Math.floor(Math.random() * 60) - 30}deg)`;
+            memeBg.appendChild(span);
+        }
+
+        // --- Zombie Sprites ---
+        const zombieEmojis = ['🧟‍♂️', '🧟‍♀️', '🧛‍♂️', '🧟'];
+
+        // --- Game State Variables ---
+        let level = 1;
+        let score = 0;
+        let highestLevelReached = localStorage.getItem('theoMathCheckpoint') || 1;
+        let gameActive = false;
+        let isPaused = false;
+        let currentTimerMax = 30;
+        const MAX_LEVELS = 20;
+        
+        let timerInterval;
+        let timeLeft = 30; 
+        let animationFrameId;
+
+        let activeWeapon = 'sniper';
+        let targetsData = [];
+        const playArea = document.getElementById('playArea');
+        const pauseOverlay = document.getElementById('pauseOverlay');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const jumpscareEl = document.getElementById('jumpscare');
+
+        // --- Web Audio API Synthesizer ---
+        let audioCtx = null;
+        let bgmInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended' && !isPaused) {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            if(!audioCtx || isPaused) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playNoise(duration, vol=0.5, lowpassFreq=0) {
+            if(!audioCtx || isPaused) return;
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            
+            const noiseSource = audioCtx.createBufferSource();
+            noiseSource.buffer = buffer;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            
+            if (lowpassFreq > 0) {
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = lowpassFreq;
+                noiseSource.connect(filter);
+                filter.connect(gain);
+            } else {
+                noiseSource.connect(gain);
+            }
+            
+            gain.connect(audioCtx.destination);
+            noiseSource.start();
+        }
+
+        function playShootSound(weapon) {
+            initAudio();
+            if(weapon === 'machineGun') {
+                playNoise(0.1, 0.4);
+                setTimeout(()=>playNoise(0.1, 0.4), 80);
+                setTimeout(()=>playNoise(0.1, 0.4), 160);
+            } else if (weapon === 'shotgun') {
+                playNoise(0.4, 0.9, 1000);
+                playTone(80, 'square', 0.3, 0.5); 
+            } else if (weapon === 'sniper') {
+                playNoise(0.2, 0.7, 3000);
+                playTone(200, 'sawtooth', 0.2, 0.3);
+            } else if (weapon === 'grenade') {
+                if(!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+                setTimeout(() => {
+                    playNoise(0.6, 0.8, 800);
+                    playTone(60, 'square', 0.5, 0.6);
+                }, 400); 
+            }
+        }
+
+        function playCorrectSound() {
+            initAudio();
+            playTone(440, 'sine', 0.1, 0.2);
+            setTimeout(() => playTone(554, 'sine', 0.1, 0.2), 100);
+            setTimeout(() => playTone(659, 'sine', 0.2, 0.2), 200);
+        }
+
+        function playZombieAttack() {
+            initAudio();
+            playNoise(1.5, 1.0, 500);
+            playTone(40, 'sawtooth', 1.0, 0.8);
+            setTimeout(() => playTone(30, 'square', 0.5, 0.8), 200);
+        }
+
+        function startBGM() {
+            initAudio();
+            if(bgmInterval) clearInterval(bgmInterval);
+            let noteIdx = 0;
+            // Spooky minor bassline
+            const notes = [98, 0, 98, 104, 98, 0, 82, 0];
+            bgmInterval = setInterval(() => {
+                if(gameActive && !isPaused && notes[noteIdx] > 0) {
+                    playTone(notes[noteIdx], 'sawtooth', 0.2, 0.05);
+                }
+                noteIdx = (noteIdx + 1) % notes.length;
+            }, 300); 
+        }
+
+        function togglePause() {
+            if (!gameActive) return;
+            isPaused = !isPaused;
+            if (isPaused) {
+                pauseBtn.textContent = '▶️ Resume';
+                pauseBtn.classList.add('paused');
+                pauseOverlay.style.display = 'flex';
+                if (audioCtx) audioCtx.suspend();
+            } else {
+                pauseBtn.textContent = '⏸️ Pause';
+                pauseBtn.classList.remove('paused');
+                pauseOverlay.style.display = 'none';
+                if (audioCtx) audioCtx.resume();
+            }
+        }
+
+        function selectWeapon(weaponType) {
+            activeWeapon = weaponType;
+            initAudio();
+            playShootSound(weaponType);
+            
+            introScreen.style.opacity = '0';
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                initGame(1);
+            }, 300);
+        }
+
+        // --- Weapon Interaction ---
+        function handlePlayAreaClick(event) {
+            if (!gameActive || isPaused) return;
+
+            const rect = playArea.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            let clickedTarget = null;
+            const clickEl = document.elementFromPoint(event.clientX, event.clientY);
+            if (clickEl) {
+                const targetDiv = clickEl.closest('.target');
+                if (targetDiv) {
+                    const tId = parseInt(targetDiv.dataset.id);
+                    clickedTarget = targetsData.find(t => t.id === tId);
+                }
+            }
+
+            playShootSound(activeWeapon);
+            playWeaponAnim(x, y);
+
+            if (clickedTarget) {
+                let evalDelay = 100;
+                if (activeWeapon === 'grenade') evalDelay = 400;
+                
+                setTimeout(() => {
+                    if(!isPaused) evaluateAnswer(clickedTarget.val);
+                }, evalDelay);
+            }
+        }
+
+        function playWeaponAnim(x, y) {
+            if (activeWeapon === 'machineGun') {
+                for(let i=0; i<3; i++) {
+                    setTimeout(() => { if(!isPaused) createExplosion(x + (Math.random()*40-20), y + (Math.random()*40-20), '💥', 'anim-explode'); }, i*80);
+                }
+            } else if (activeWeapon === 'shotgun') {
+                createExplosion(x, y, '💥', 'anim-big-explode');
+                createExplosion(x-30, y+20, '💥', 'anim-explode');
+                createExplosion(x+30, y-20, '💥', 'anim-explode');
+                document.body.classList.add('shake');
+                setTimeout(() => document.body.classList.remove('shake'), 150);
+            } else if (activeWeapon === 'grenade') {
+                const gren = document.createElement('div');
+                gren.className = 'effect';
+                gren.textContent = '🧨';
+                gren.style.left = `${x}px`;
+                
+                const style = document.createElement('style');
+                const animName = `grenade_${Date.now()}`;
+                style.textContent = `@keyframes ${animName} { 
+                    0% { top: 100%; transform: translate(-50%, 0) scale(1) rotate(0deg); } 
+                    50% { top: ${y - 100}px; transform: translate(-50%, -50%) scale(1.5) rotate(180deg); } 
+                    100% { top: ${y}px; transform: translate(-50%, -50%) scale(1) rotate(360deg); } 
+                }`;
+                document.head.appendChild(style);
+                gren.style.animation = `${animName} 0.4s ease-in-out forwards`;
+
+                playArea.appendChild(gren);
+                setTimeout(() => {
+                    if(!isPaused) {
+                        gren.remove(); style.remove();
+                        createExplosion(x, y, '💥', 'anim-big-explode');
+                        document.body.classList.add('shake');
+                        setTimeout(() => document.body.classList.remove('shake'), 200);
+                    }
+                }, 400);
+
+            } else {
+                // Sniper
+                createExplosion(x, y, '💢', 'anim-explode');
+            }
+        }
+
+        function createExplosion(x, y, emoji, animClass) {
+            const exp = document.createElement('div');
+            exp.className = `effect ${animClass}`;
+            exp.textContent = emoji;
+            exp.style.left = `${x}px`;
+            exp.style.top = `${y}px`;
+            playArea.appendChild(exp);
+            setTimeout(() => exp.remove(), 500);
+        }
+
+        // --- Math & Zombie Engine ---
+        function generateLevelLogic() {
+            let maxResult = 10;
+            let allowSub = false;
+            let bClass, bText;
+
+            if (level <= 5) {
+                maxResult = 10; allowSub = false;
+                bClass = 'mode-warmup'; bText = 'WAVE 1'; currentTimerMax = 30;
+            } else if (level <= 10) {
+                maxResult = 10; allowSub = true;
+                bClass = 'mode-p1'; bText = 'WAVE 2'; currentTimerMax = 30;
+            } else if (level <= 15) {
+                maxResult = 20; allowSub = true;
+                bClass = 'mode-p2'; bText = 'WAVE 3'; currentTimerMax = 25;
+            } else {
+                maxResult = 20; allowSub = true;
+                bClass = 'mode-p3'; bText = 'BOSS WAVE'; currentTimerMax = 20;
+            }
+
+            levelDisplay.innerHTML = `Wave ${level} / 20 <span class="mode-badge ${bClass}" id="modeBadge">${bText}</span>`;
+
+            let a, b, c, answer, opStr;
+
+            if (level > 15) {
+                let type = Math.floor(Math.random() * 2); 
+                if (type === 0) {
+                    a = Math.floor(Math.random() * 6) + 1; 
+                    b = Math.floor(Math.random() * 6) + 1; 
+                    c = Math.floor(Math.random() * 6) + 1; 
+                    answer = a + b + c; 
+                    opStr = `${a} + ${b} + ${c} =`;
+                } else {
+                    a = Math.floor(Math.random() * 8) + 1; 
+                    b = Math.floor(Math.random() * 8) + 1; 
+                    c = Math.floor(Math.random() * (a + b - 1)) + 1; 
+                    answer = a + b - c; 
+                    opStr = `${a} + ${b} - ${c} =`;
+                }
+            } else {
+                let isSub = allowSub && Math.random() > 0.5;
+                if (isSub) {
+                    a = Math.floor(Math.random() * (maxResult - 1)) + 2; 
+                    b = Math.floor(Math.random() * (a - 1)) + 1; 
+                    answer = a - b;
+                    opStr = `${a} - ${b} =`;
+                } else {
+                    answer = Math.floor(Math.random() * (maxResult - 1)) + 2; 
+                    a = Math.floor(Math.random() * (answer - 1)) + 1; 
+                    b = answer - a;
+                    opStr = `${a} + ${b} =`;
+                }
+            }
+
+            variablesContainer.textContent = opStr;
+            variablesContainer.dataset.answer = answer;
+
+            let values = [answer];
+            let wrongAnswers = new Set([answer]);
+
+            while (values.length < 4) {
+                let offset = Math.floor(Math.random() * 5) - 2; 
+                if (offset === 0) offset = 3; 
+                let wrong = answer + offset;
+                if (wrong <= 0) wrong = answer + Math.floor(Math.random() * 4) + 1; 
+                
+                if (!wrongAnswers.has(wrong)) {
+                    wrongAnswers.add(wrong);
+                    values.push(wrong);
+                }
+            }
+            values.sort(() => Math.random() - 0.5);
+
+            // Clean play area but preserve trees and overlay
+            const existingOverlay = document.getElementById('pauseOverlay');
+            const trees = playArea.querySelectorAll('.tree');
+            playArea.innerHTML = ''; 
+            trees.forEach(t => playArea.appendChild(t));
+            if(existingOverlay) playArea.appendChild(existingOverlay);
+
+            targetsData = [];
+            
+            let baseSpeed = 1 + (level * 0.08); 
+
+            for (let i = 0; i < 4; i++) {
+                // Determine if zombie is in a tree (top half) or on ground (bottom half)
+                let isTreeZombie = Math.random() > 0.6;
+                let startY = isTreeZombie ? Math.random() * 150 : (Math.random() * 150) + 180;
+                
+                // Ground zombies move left/right. Tree zombies just bob.
+                let vx = isTreeZombie ? (Math.random() * 0.5 - 0.25) : (Math.random() * 1.5 + 0.5) * (Math.random() > 0.5 ? 1 : -1) * baseSpeed;
+                let vy = isTreeZombie ? (Math.random() * 0.5 - 0.25) : (Math.random() * 0.5 - 0.25);
+
+                let t = {
+                    id: i,
+                    val: values[i],
+                    emoji: zombieEmojis[Math.floor(Math.random() * zombieEmojis.length)],
+                    x: Math.random() * (playArea.clientWidth - 70),
+                    y: startY,
+                    vx: vx,
+                    vy: vy,
+                    el: document.createElement('div')
+                };
+
+                t.el.className = 'target';
+                t.el.dataset.id = i;
+                t.el.innerHTML = `${t.emoji}<div class="target-number">${t.val}</div>`;
+                t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(0.5)`; // initial scale
+                
+                playArea.appendChild(t.el);
+                targetsData.push(t);
+            }
+
+            cancelAnimationFrame(animationFrameId);
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            if (!isPaused) {
+                const w = playArea.clientWidth;
+                const h = playArea.clientHeight;
+
+                // Calculate the "Zombie Approaches" scale based on time left
+                let progress = 1 - (timeLeft / currentTimerMax);
+                let currentScale = 0.5 + (progress * 1.5); // Grows from 0.5x to 2.0x
+
+                targetsData.forEach(t => {
+                    t.x += t.vx;
+                    t.y += t.vy;
+
+                    // Bounce off walls (approx 60px size)
+                    if (t.x <= 0) { t.x = 0; t.vx *= -1; }
+                    if (t.x >= w - 60) { t.x = w - 60; t.vx *= -1; }
+                    if (t.y <= 0) { t.y = 0; t.vy *= -1; }
+                    if (t.y >= h - 60) { t.y = h - 60; t.vy *= -1; }
+
+                    // Apply position AND scale
+                    t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(${currentScale})`;
+                });
+            }
+
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        // --- Game Logic ---
+
+        function evaluateAnswer(val) {
+            if (!gameActive || isPaused) return;
+
+            const correctVal = parseInt(variablesContainer.dataset.answer);
+            if (val === correctVal) {
+                gameActive = false; 
+                playCorrectSound();
+                handleSuccess();
+            } else {
+                gameActive = false; 
+                triggerJumpscare("Wrong Target! You got Bitten!");
+            }
+        }
+
+        function handleSuccess() {
+            document.body.classList.add('flash-success');
+            setTimeout(() => document.body.classList.remove('flash-success'), 600);
+
+            score += 10; 
+            level += 1;
+            
+            if (level > highestLevelReached) {
+                highestLevelReached = level;
+                localStorage.setItem('theoMathCheckpoint', highestLevelReached);
+            }
+            
+            scoreDisplay.textContent = `${score}pt`;
+            
+            if (level > MAX_LEVELS) {
+                showVictory();
+            } else {
+                setTimeout(() => {
+                    gameActive = true;
+                    generateLevelLogic();
+                    startTimer();
+                }, 400); 
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            document.body.classList.remove('shake'); 
+            timeLeft = currentTimerMax;
+            timerBar.style.width = '100%';
+            
+            timerInterval = setInterval(() => {
+                if(isPaused || !gameActive) return;
+
+                timeLeft -= 0.05; 
+                let percentage = (timeLeft / currentTimerMax) * 100;
+                timerBar.style.width = `${percentage}%`;
+
+                if (timeLeft <= 2.5 && timeLeft > 0) document.body.classList.add('shake');
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerBar.style.width = '0%';
+                    gameActive = false;
+                    triggerJumpscare("Too Slow! They Got You!");
+                }
+            }, 50);
+        }
+
+        function triggerJumpscare(reason) {
+            playZombieAttack();
+            document.body.classList.add('shake');
+            jumpscareEl.classList.add('anim-attack');
+            
+            setTimeout(() => {
+                document.body.classList.remove('shake');
+                jumpscareEl.classList.remove('anim-attack');
+                gameOver(reason);
+            }, 800);
+        }
+
+        function gameOver(reason) {
+            document.body.classList.add('flash-error');
+            setTimeout(() => document.body.classList.remove('flash-error'), 800);
+
+            // Highlight Correct Answer & Dim Incorrect ones
+            const correctVal = parseInt(variablesContainer.dataset.answer);
+            targetsData.forEach(t => {
+                // remove dynamic scale, replace with rigid scale for highlighting
+                if (t.val === correctVal) {
+                    t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(1.2)`;
+                    t.el.classList.add('target-correct');
+                } else {
+                    t.el.style.transform = `translate(${t.x}px, ${t.y}px) scale(0.8)`;
+                    t.el.classList.add('target-wrong');
+                }
+            });
+            
+            gameOverTitle.textContent = reason;
+            document.getElementById('resultText').innerHTML = `You survived to Wave ${level}.<br><br>Final Score: ${score} points`;
+            
+            // Checkpoints at 15 and 11
+            if (highestLevelReached >= 15) {
+                checkpointBtn.style.display = 'inline-block';
+                checkpointBtn.textContent = 'Respawn at Wave 15';
+                checkpointBtn.onclick = () => initGame(15);
+            } else if (highestLevelReached >= 11) {
+                checkpointBtn.style.display = 'inline-block';
+                checkpointBtn.textContent = 'Respawn at Wave 11';
+                checkpointBtn.onclick = () => initGame(11);
+            } else {
+                checkpointBtn.style.display = 'none';
+            }
+            
+            setTimeout(() => {
+                gameOverContainer.style.display = 'flex';
+            }, 1000);
+        }
+
+        function showVictory() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            document.body.classList.remove('shake', 'flash-success', 'flash-error');
+            document.body.classList.add('victory-mode');
+
+            // Play victory chords
+            playTone(440, 'sine', 0.2, 0.2);
+            setTimeout(() => playTone(554, 'sine', 0.2, 0.2), 200);
+            setTimeout(() => playTone(659, 'sine', 0.2, 0.2), 400);
+            setTimeout(() => playTone(880, 'sine', 0.6, 0.2), 600);
+
+            playArea.style.display = 'none';
+            variablesContainer.style.display = 'none';
+            victoryContainer.style.display = 'flex';
+
+            // Crazy 6-7 End Game Animation
+            const crazyContainer = document.createElement('div');
+            crazyContainer.id = 'crazyVictoryContainer';
+            crazyContainer.style.position = 'fixed';
+            crazyContainer.style.top = '0';
+            crazyContainer.style.left = '0';
+            crazyContainer.style.width = '100vw';
+            crazyContainer.style.height = '100vh';
+            crazyContainer.style.pointerEvents = 'none';
+            crazyContainer.style.zIndex = '9998';
+            document.body.appendChild(crazyContainer);
+
+            for (let i = 0; i < 150; i++) {
+                let el = document.createElement('div');
+                el.textContent = '6-7';
+                el.style.position = 'absolute';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.top = Math.random() * 100 + 'vh';
+                el.style.fontSize = (Math.random() * 8 + 2) + 'rem';
+                el.style.fontWeight = 'bold';
+                el.style.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                
+                const dur = Math.random() * 1.5 + 0.5;
+                el.style.animation = `crazy-meme-anim ${dur}s infinite alternate ease-in-out`;
+                el.style.animationDelay = Math.random() * -2 + 's';
+                
+                crazyContainer.appendChild(el);
+            }
+        }
+
+        function initGame(startLv = 1) {
+            level = startLv;
+            
+            if (startLv === 15) score = 140;
+            else if (startLv === 11) score = 100;
+            else score = 0;
+            
+            isPaused = false;
+            pauseBtn.textContent = '⏸️ Pause';
+            pauseBtn.classList.remove('paused');
+            pauseOverlay.style.display = 'none';
+            
+            clearInterval(timerInterval);
+            document.body.className = ''; 
+            
+            const crazyBg = document.getElementById('crazyVictoryContainer');
+            if (crazyBg) crazyBg.remove();
+            
+            scoreDisplay.textContent = `${score}pt`;
+            
+            playArea.style.display = 'block';
+            variablesContainer.style.display = 'block';
+            gameOverContainer.style.display = 'none';
+            victoryContainer.style.display = 'none';
+            
+            gameActive = true; 
+            
+            startBGM();
+            generateLevelLogic();
+            startTimer();
+        }
+
+    </script>
+</body>
+</html>
